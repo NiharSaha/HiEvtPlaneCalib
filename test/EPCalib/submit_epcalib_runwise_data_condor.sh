@@ -32,13 +32,16 @@ SELF=submit_epcalib_runwise_data_condor.sh
 # make the list path absolute (jobs run from the same directory, but be explicit)
 case "$INLIST" in /*) ;; *) INLIST=${WORKDIR}/${INLIST} ;; esac
 
-# Condor logs and the submit file stay on AFS (next to the scripts); results go to OUT_BASE on EOS.
+# The submit file and the condor event log stay on AFS (next to the scripts); results and
+# per-run job logs go to OUT_BASE on EOS.
 LOCAL_BASE=${WORKDIR}/condor_EP2025_${EP_TAG}
-LOG_DIR=${LOCAL_BASE}/logs
 JOB_FLAVOUR=${JOB_FLAVOUR:-workday}      # espresso, microcentury, longlunch (2h), workday (8h), ...
 
 # ======================= JOB MODE (runs on the condor worker) =======================
 if [ "$MODE" = "job" ]; then
+    # Job log goes to the output area on EOS: <OUT_BASE>/logs/EPCalib_<run>.log (stdout+stderr)
+    mkdir -p "${OUT_BASE}/logs"
+    exec > >(tee "${OUT_BASE}/logs/EPCalib_${RUN}.log") 2>&1
     echo "Host: $(hostname)   Run: ${RUN}   Date: $(date)"
     echo "Proxy: ${X509_USER_PROXY}"; voms-proxy-info -timeleft 2>/dev/null
 
@@ -58,7 +61,7 @@ if [ "$MODE" = "job" ]; then
     echo "Starting calibration for Run: ${RUN}"
     echo "============================================="
 
-    root -b -q "EPCalib.C(${RUN}, ${RUN}, \"${INLIST}\", \"${OUT_DIR}/tmp_HIMB01_${RUN}.root\", \"${OUT_DIR}/ep_HIMB01_${RUN}.root\", \"${OUT_DIR}/offset_HIMB01_${RUN}.root\", \"${RESCOR_DIR}\")"
+    root -b -q "EPCalib.C(${RUN}, ${RUN}, \"${INLIST}\", \"${OUT_DIR}/tmp_${RUN}.root\", \"${OUT_DIR}/ep_${RUN}.root\", \"${OUT_DIR}/offset_${RUN}.root\", \"${RESCOR_DIR}\")"
     STATUS=$?
 
     echo "============================================="
@@ -106,7 +109,7 @@ if [ ! -f "EPCalib_C.so" ] || [ "EPCalib.C" -nt "EPCalib_C.so" ]; then
     fi
 fi
 
-mkdir -p "$LOG_DIR"
+mkdir -p "$LOCAL_BASE"
 if ! mkdir -p "$OUT_BASE/output"; then
     echo "FATAL ERROR: cannot create $OUT_BASE/output (check EP_USER and your write access to the HI EOS area)."
     exit 1
@@ -122,9 +125,9 @@ arguments               = --job \$(RUN) ${WORKDIR}
 x509userproxy           = ${HOME_PROXY}
 use_x509userproxy       = true
 should_transfer_files   = NO
-output                  = ${LOG_DIR}/EPCalib_\$(ClusterId)_\$(RUN).log
-error                   = ${LOG_DIR}/EPCalib_\$(ClusterId)_\$(RUN).err
-log                     = ${LOG_DIR}/EPCalib_\$(ClusterId).condor.log
+output                  = /dev/null
+error                   = /dev/null
+log                     = ${LOCAL_BASE}/EPCalib_\$(ClusterId).condor.log
 request_cpus            = 1
 request_memory          = 3 GB
 +JobFlavour             = "${JOB_FLAVOUR}"
