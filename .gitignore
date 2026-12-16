@@ -33,3 +33,6 @@ compile.lock
 
 # Kerberos credential cache (<user>.cc) written by HTCondor (MY.SendCredential) - never commit
 test/EPCalib/*.cc
+
+# HTCondor submit files and event logs written by submit_epcalib_runwise_data_condor.sh
+test/EPCalib/condor_EP*/

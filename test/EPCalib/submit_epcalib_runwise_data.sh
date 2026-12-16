@@ -74,7 +74,7 @@ mkdir -p $LOG_DIR
 mkdir -p $RESCOR_DIR
 
 # Execute ROOT (No '+' needed here, ROOT automatically uses the EPCalib_C.so generated above)
-root -b -q "EPCalib.C(${RUN}, ${RUN}, \"inputFiles_PbPb2025_MB.lis\", \"${OUT_DIR}/tmp_HIMB01_${RUN}.root\", \"${OUT_DIR}/ep_HIMB01_${RUN}.root\", \"${OUT_DIR}/offset_HIMB01_${RUN}.root\", \"${RESCOR_DIR}\")"
+root -b -q "EPCalib.C(${RUN}, ${RUN}, \"inputFiles_PbPb2025_MB.lis\", \"${OUT_DIR}/tmp_${RUN}.root\", \"${OUT_DIR}/ep_${RUN}.root\", \"${OUT_DIR}/offset_${RUN}.root\", \"${RESCOR_DIR}\")"
 
 echo "============================================="
 echo "Finished calibration for Run: ${RUN}"
