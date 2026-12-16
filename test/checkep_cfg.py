@@ -54,7 +54,7 @@ process.load('Configuration.StandardSequences.MagneticField_38T_cff')
 process.load('Configuration.StandardSequences.FrontierConditions_GlobalTag_cff')
 process.load('Configuration.StandardSequences.EndOfProcess_cff')
 process.load('HeavyIonsAnalysis.EventAnalysis.collisionEventSelection_cff')
-process.load('HeavyIonsAnalysis.EventAnalysis.hffilterPF_cfi')
+process.load('HeavyIonsAnalysis.EventAnalysis.hffilter_cfi')
 
 process.load("HeavyIonsAnalysis.HiEvtPlaneCalib.checkflattening_cfi")
 process.load("RecoHI.HiEvtPlaneAlgos.HiEvtPlane_cfi")
@@ -81,13 +81,12 @@ process.centralityBin.centralityVariable = cms.string("HFtowers")
 
 from HLTrigger.HLTfilters.hltHighLevel_cfi import hltHighLevel
 process.hltFilter = hltHighLevel.clone(
-    HLTPaths = ["HLT_HIMinimumBias*"]
+    HLTPaths = ["HLT_HIMinimumBiasHF1ANDZDC1nOR_v*"]
 )
 process.HLT_filters = cms.Sequence(process.hltFilter)
 process.event_filters = cms.Sequence(
     process.primaryVertexFilter *
-    process.clusterCompatibilityFilter *
-    process.phfCoincFilterPF3Th5
+    process.phfCoincFilter3Th5
 )
 
 process.maxEvents = cms.untracked.PSet( input = cms.untracked.int32(ivars.maxEvents) )
