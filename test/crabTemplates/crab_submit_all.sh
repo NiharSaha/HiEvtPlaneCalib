@@ -18,7 +18,7 @@ PD_PREFIX="HIPhysicsRawPrime"
 # Range of trailing index numbers to submit (inclusive).
 # e.g. START=0 END=3 -> HIPhysicsRawPrime0 .. HIPhysicsRawPrime3
 PD_START=0
-PD_END=1          # 2026 and 2025 have HIPhysicsRawPrime0-59; 2024 used 0-1
+PD_END=2          # 2026 and 2025 have HIPhysicsRawPrime0-59; 2024 used 0-1
 # ------------------------------------------------------------------
 
 if [ ! -f "$TEMPLATE" ]; then

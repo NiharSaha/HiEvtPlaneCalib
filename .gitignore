@@ -33,3 +33,8 @@ compile.lock
 
 # Kerberos credential cache (<user>.cc) written by HTCondor (MY.SendCredential) - never commit
 test/EPCalib/*.cc
+
+# CRAB work areas and generated per-PD configs (created by crab submit / crab_submit_all.sh)
+test/crabTemplates/crab_EPcalib_*/
+test/crabTemplates/crab_EPcheck_*/
+test/crabTemplates/submitted_configs/

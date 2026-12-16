@@ -101,8 +101,8 @@ process.event_filters = cms.Sequence(
     process.phfCoincFilter3Th5
 )
 
-process.maxEvents = cms.untracked.PSet(input = cms.untracked.int32(10000))
-process.MessageLogger.cerr.FwkReport.reportEvery = 1000
+process.maxEvents = cms.untracked.PSet(input = cms.untracked.int32(-1))
+process.MessageLogger.cerr.FwkReport.reportEvery = 10000
 
 
 if ivars.aodType == 'testMiniAOD':
