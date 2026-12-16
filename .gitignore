@@ -30,3 +30,6 @@ __pycache__/
 
 # Lock file created by the Slurm submit scripts
 compile.lock
+
+# Kerberos credential cache (<user>.cc) written by HTCondor (MY.SendCredential) - never commit
+test/EPCalib/*.cc

@@ -6,19 +6,20 @@ if [ -z "$CMSSW_BASE" ]; then
     exit 1
 fi
 
-# Define your run array
-# TODO 2026: fill with the same runs as EPCalib/submit_epcalib_runwise_data.sh
-RUNS=()
+# ===================== USER SETTINGS (edit these) =====================
+# Input: EOS folder with the EPCalib output (contains output/ep_<run>.root and Rescor_<run>/),
+INPUT_BASE=${INPUT_BASE:-/eos/cms/store/group/phys_heavyions/nsaha/GO2026/EP2026_Dec16_v1}
+# Same runs as EPCalib/submit_epcalib_runwise_data_condor.sh
+RUNS=(404489 404505 404511 404523 404527 404543 404549 404576 404624 404657 404665 404680 404707 404711 404758 404764 404789 404812 404886 404919)   # same runs as EPCalib/submit_epcalib_runwise_data_condor.sh (provisional)
+DB_NAME=${DB_NAME:-HeavyIonRPRcd_PbPb2026_Runwise.db}
+DB_TAG="HeavyIonRPRcd"
+# =======================================================================
+
 if [ ${#RUNS[@]} -eq 0 ]; then
-    echo "FATAL ERROR: RUNS is empty. Fill in the 2026 run list first."
+    echo "FATAL ERROR: RUNS is empty. Fill in the run list first."
     exit 1
 fi
 FIRST_RUN=${RUNS[0]}
-
-# Define paths and names
-SCRATCH_BASE="/scratch/negishi/saha115/EP_calib/EP2026_Runwise"
-DB_NAME="HeavyIonRPRcd_PbPb2026_Runwise.db"
-DB_TAG="HeavyIonRPRcd"
 
 # Remove the old database if it exists so we start completely fresh
 rm -f ${DB_NAME}
@@ -29,8 +30,8 @@ echo "================================================="
 
 # --- Catch-all IOV from Run 1 using the first calibrated run ---
 echo "Creating Catch-All IOV for Run: 1 (Using ${FIRST_RUN} data) ..."
-INFILE_FIRST="${SCRATCH_BASE}/output/ep_HIMB01_${FIRST_RUN}.root"
-RESCOR_FIRST="${SCRATCH_BASE}/Rescor_${FIRST_RUN}"
+INFILE_FIRST="${INPUT_BASE}/output/ep_${FIRST_RUN}.root"
+RESCOR_FIRST="${INPUT_BASE}/Rescor_${FIRST_RUN}"
 
 if [ -f "$INFILE_FIRST" ]; then
     cmsRun moveflatparamstodb_cfg.py \
@@ -49,8 +50,8 @@ fi
 for RUN in "${RUNS[@]}"; do
     echo "Appending IOV for Run: ${RUN} ..."
     
-    INFILE="${SCRATCH_BASE}/output/ep_HIMB01_${RUN}.root"
-    RESCOR="${SCRATCH_BASE}/Rescor_${RUN}"
+    INFILE="${INPUT_BASE}/output/ep_${RUN}.root"
+    RESCOR="${INPUT_BASE}/Rescor_${RUN}"
     
     # Check if the jobs actually produced the files
     if [ ! -f "$INFILE" ]; then

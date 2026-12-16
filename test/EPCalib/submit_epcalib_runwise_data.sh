@@ -35,9 +35,9 @@ if [ -z "$SLURM_ARRAY_TASK_ID" ]; then
     exit 1
 fi
 
-# TODO 2026: fill with the selected runs after scanning the 2026 calibData files,
-# and set '#SBATCH --array=0-<N-1>' to match the number of runs
-RUNS=()
+# 2026: PROVISIONAL = 20 golden runs with the most certified lumisections (re-check against
+# the event counts of the 2026 calibData files); '#SBATCH --array=0-19' matches the 20 runs
+RUNS=(404489 404505 404511 404523 404527 404543 404549 404576 404624 404657 404665 404680 404707 404711 404758 404764 404789 404812 404886 404919)
 if [ ${#RUNS[@]} -eq 0 ]; then
     echo "FATAL ERROR: RUNS is empty. Fill in the 2026 run list first."
     exit 1
@@ -74,7 +74,7 @@ mkdir -p $LOG_DIR
 mkdir -p $RESCOR_DIR
 
 # Execute ROOT (No '+' needed here, ROOT automatically uses the EPCalib_C.so generated above)
-root -b -q "EPCalib.C(${RUN}, ${RUN}, \"inputFiles_PbPb2026_MB.lis\", \"${OUT_DIR}/tmp_HIMB01_${RUN}.root\", \"${OUT_DIR}/ep_HIMB01_${RUN}.root\", \"${OUT_DIR}/offset_HIMB01_${RUN}.root\", \"${RESCOR_DIR}\")"
+root -b -q "EPCalib.C(${RUN}, ${RUN}, \"inputFiles_PbPb2026_MB.lis\", \"${OUT_DIR}/tmp_${RUN}.root\", \"${OUT_DIR}/ep_${RUN}.root\", \"${OUT_DIR}/offset_${RUN}.root\", \"${RESCOR_DIR}\")"
 
 echo "============================================="
 echo "Finished calibration for Run: ${RUN}"
