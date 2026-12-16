@@ -38,3 +38,6 @@ test/EPCalib/*.cc
 test/crabTemplates/crab_EPcalib_*/
 test/crabTemplates/crab_EPcheck_*/
 test/crabTemplates/submitted_configs/
+
+# HTCondor submit files and event logs written by submit_epcalib_runwise_data_condor.sh
+test/EPCalib/condor_EP*/
