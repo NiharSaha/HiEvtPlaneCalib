@@ -7,26 +7,26 @@ config = Configuration()
 #  USER SETTINGS — edit these before submitting
 # ============================================================
 # Set inputType to 'MC' or 'Data'
-inputType = 'Data'   # <-- 'Data' for real 2025 PbPb calibration, 'MC' for Hydjet
+inputType = 'Data'   # <-- 'Data' for real 2026 PbPb calibration, 'MC' for Hydjet
 outfile = 'calibData.root' if inputType == 'Data' else 'calibMC.root'
 
 username    = 'nsaha'             # your CMS username
 storagesite = 'T2_US_Purdue'  # a T2 you have write access to
-workArea    = 'crab_EPcalib_PbPb2025'
-data        = 'HIPhysicsRawPrime0'   # 2025 has HIPhysicsRawPrime0-59
-tag         = 'Oct15'
+workArea    = 'crab_EPcalib_PbPb2026'
+data        = 'HIPhysicsRawPrime0'   # 2026 has HIPhysicsRawPrime0-59
+tag         = 'Dec15'
 
 # Dataset and run-range settings — chosen automatically by inputType
 if inputType == 'Data':
-    # 2025 PbPb HIRun2025A: dataset has runs 398954-400426, golden JSON certifies 399465-400426
-    dataset   = f'/{data}/HIRun2025A-PromptReco-v1/MINIAOD'
-    runRange  = '399465-400426'
-    # Golden JSON for 2025 PbPb (81 runs, 399465-400426), from
-    # /cvmfs/cms-griddata.cern.ch/cat/metadata/DC/Collisions25HI/latest/
-    lumiMask  = 'Cert_Collisions2025_HI_399465_400426_Golden.json'
+    # 2026 PbPb HIRun2026A: dataset has runs 404081-404960, golden JSON certifies 404469-404926
+    dataset   = f'/{data}/HIRun2026A-PromptReco-v1/MINIAOD'
+    runRange  = '404469-404926'
+    # Golden JSON for 2026 PbPb (54 runs, 404469-404926), from
+    # /cvmfs/cms-griddata.cern.ch/cat/metadata/DC/Collisions26HI/latest/
+    lumiMask  = 'Collisions26HI_5p36TeV_404337_404926_golden.json'
 else:
-    # 2025 PbPb MC: Hydjet Quenched MinBias MiniAODSIM (HINPbPbWinter25)
-    dataset   = '/Hydjet_Quenched_MinBias_TuneCELLO_5p36TeV_pythia8/HINPbPbWinter25MiniAOD-NoPU_151X_mcRun3_2025_realistic_HI_v5-v2/MINIAODSIM'
+    # 2026 PbPb MC: Hydjet Quenched MinBias MiniAODSIM (HINPbPbSpring26)
+    dataset   = '/Hydjet_Quenched_MinBias_TuneCELLO_5p36TeV_pythia8/HINPbPbSpring26MiniAOD-NoPU_161X_mcRun3_2026_realistic_HI_v4-v2/MINIAODSIM'
     runRange  = None
     lumiMask  = None
 # ============================================================

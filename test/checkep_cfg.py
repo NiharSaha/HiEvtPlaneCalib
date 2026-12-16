@@ -44,8 +44,8 @@ ivars.parseArguments()
 
 # Same era as calibtree_cfg.py: the pp_on_AA modifier sets the hiEvtPlane cuts
 # (minet, minpt, caloTag, cutEra) used to derive the calibration
-from Configuration.Eras.Era_Run3_pp_on_PbPb_2025_cff import Run3_pp_on_PbPb_2025
-process = cms.Process("check", Run3_pp_on_PbPb_2025)
+from Configuration.Eras.Era_Run3_pp_on_PbPb_2026_cff import Run3_pp_on_PbPb_2026
+process = cms.Process("check", Run3_pp_on_PbPb_2026)
 process.load('Configuration.StandardSequences.Services_cff')
 process.load("CondCore.CondDB.CondDB_cfi")
 process.load('FWCore.MessageService.MessageLogger_cfi')
@@ -54,7 +54,7 @@ process.load('Configuration.StandardSequences.MagneticField_38T_cff')
 process.load('Configuration.StandardSequences.FrontierConditions_GlobalTag_cff')
 process.load('Configuration.StandardSequences.EndOfProcess_cff')
 process.load('HeavyIonsAnalysis.EventAnalysis.collisionEventSelection_cff')
-process.load('HeavyIonsAnalysis.EventAnalysis.hffilterPF_cfi')
+process.load('HeavyIonsAnalysis.EventAnalysis.hffilter_cfi')
 
 process.load("HeavyIonsAnalysis.HiEvtPlaneCalib.checkflattening_cfi")
 process.load("RecoHI.HiEvtPlaneAlgos.HiEvtPlane_cfi")
@@ -62,22 +62,24 @@ process.load("RecoHI.HiEvtPlaneAlgos.hiEvtPlaneFlat_cfi")
 
 from Configuration.AlCa.GlobalTag import GlobalTag
 # Select global tag based on inputType:
-#   Data: 151X_dataRun3_Prompt_v1 (2025 PromptReco GT) + offline HFtowers centrality table below
-#   MC:   151X_mcRun3_2025_realistic_HI_v5 (HINPbPbWinter25 GT)
+#   Data: 161X_dataRun3_Prompt_v2 (2026 PromptReco GT, includes offline HFtowers centrality table)
+#   MC:   161X_mcRun3_2026_realistic_HI_v4 (HINPbPbSpring26 GT) + 2026 MC HFtowers centrality table below
 # Must match calibtree_cfg.py, otherwise centrality bins differ from the calibration
 if ivars.inputType == 'Data':
-    process.GlobalTag = GlobalTag(process.GlobalTag, '151X_dataRun3_Prompt_v1', '')
-    # The 2025 Prompt GT only has the express HFtowers table; no 2025 offline table exists yet.
-    # Use the offline PbPb table used for 2024 (its last IOV starts at 387853 and covers 2025).
+    # Prompt_v2 already carries HeavyIonRcd/HFtowers = CentralityTable_HFtowers200_DataPbPb_offline_v0
+    # (2026 IOV starts at run 404081), so no centrality override is needed for data.
+    process.GlobalTag = GlobalTag(process.GlobalTag, '161X_dataRun3_Prompt_v2', '')
+else:
+    process.GlobalTag = GlobalTag(process.GlobalTag, '161X_mcRun3_2026_realistic_HI_v4', '')
+    # The 2026 MC GT still carries the 2024 Hydjet table (HydjetCello_v1401x0_official_MC2024).
+    # Use the 2026 Hydjet table instead.
     process.GlobalTag.toGet.extend([
         cms.PSet(record = cms.string("HeavyIonRcd"),
-                 tag = cms.string("CentralityTable_HFtowers200_DataPbPb_offline_v0"),
+                 tag = cms.string("CentralityTable_HFtowers200_HydjetCello_v161x1_official_MC2026"),
                  connect = cms.string("frontier://FrontierProd/CMS_CONDITIONS"),
                  label = cms.untracked.string("HFtowers")
                  )
     ])
-else:
-    process.GlobalTag = GlobalTag(process.GlobalTag, '151X_mcRun3_2025_realistic_HI_v5', '')
 
 
 process.load('RecoHI.HiCentralityAlgos.HiCentrality_cfi')
@@ -90,13 +92,12 @@ process.centralityBin.centralityVariable = cms.string("HFtowers")
 
 from HLTrigger.HLTfilters.hltHighLevel_cfi import hltHighLevel
 process.hltFilter = hltHighLevel.clone(
-    HLTPaths = ["HLT_HIMinimumBias*"]
+    HLTPaths = ["HLT_HIMinimumBiasHF1ANDZDC1nOR_v*"]
 )
 process.HLT_filters = cms.Sequence(process.hltFilter)
 process.event_filters = cms.Sequence(
     process.primaryVertexFilter *
-    process.clusterCompatibilityFilter *
-    process.phfCoincFilterPF3Th5
+    process.phfCoincFilter3Th5
 )
 
 process.maxEvents = cms.untracked.PSet( input = cms.untracked.int32(ivars.maxEvents) )
@@ -123,9 +124,9 @@ if ivars.aodType == 'testMiniAOD':
     )
 elif ivars.aodType == 'MiniAOD':
     if ivars.inputType == 'Data':
-        # 2025 PbPb real data: HIRun2025A HIPhysicsRawPrime0 MINIAOD PromptReco-v1 (golden run 400243)
+        # 2026 PbPb real data: HIRun2026A HIPhysicsRawPrime0 MINIAOD PromptReco-v1 (golden run 404576)
         process.source = cms.Source("PoolSource", fileNames = cms.untracked.vstring(
-            '/store/hidata/HIRun2025A/HIPhysicsRawPrime0/MINIAOD/PromptReco-v1/000/400/243/00000/9f217f14-1ddf-41e7-99a3-aebc9a55a294.root'
+            '/store/hidata/HIRun2026A/HIPhysicsRawPrime0/MINIAOD/PromptReco-v1/000/404/576/00000/a95b154c-c496-4d97-9c56-267c6ff242b4.root'
             ),
             inputCommands=cms.untracked.vstring(
                 'keep *',
@@ -133,9 +134,9 @@ elif ivars.aodType == 'MiniAOD':
             )
         )
     else:  # MC
-        # 2025 PbPb MC: Hydjet Quenched MinBias MiniAODSIM (HINPbPbWinter25, 5.36 TeV)
+        # 2026 PbPb MC: Hydjet Quenched MinBias MiniAODSIM (HINPbPbSpring26, 5.36 TeV)
         process.source = cms.Source("PoolSource", fileNames = cms.untracked.vstring(
-            '/store/mc/HINPbPbWinter25MiniAOD/Hydjet_Quenched_MinBias_TuneCELLO_5p36TeV_pythia8/MINIAODSIM/NoPU_151X_mcRun3_2025_realistic_HI_v5-v2/2560000/e41e63ed-8934-4fe4-829e-8f5e40ee7ad7.root'
+            '/store/mc/HINPbPbSpring26MiniAOD/Hydjet_Quenched_MinBias_TuneCELLO_5p36TeV_pythia8/MINIAODSIM/NoPU_161X_mcRun3_2026_realistic_HI_v4-v2/110000/3cf498a9-56a0-43ab-9e92-ae87527092d5.root'
             ),
             inputCommands=cms.untracked.vstring(
                 'keep *',

@@ -7,17 +7,17 @@ if [ -z "$CMSSW_BASE" ]; then
 fi
 
 # Define your run array
-# TODO 2025: fill with the same runs as EPCalib/submit_epcalib_runwise_data.sh
+# TODO 2026: fill with the same runs as EPCalib/submit_epcalib_runwise_data.sh
 RUNS=()
 if [ ${#RUNS[@]} -eq 0 ]; then
-    echo "FATAL ERROR: RUNS is empty. Fill in the 2025 run list first."
+    echo "FATAL ERROR: RUNS is empty. Fill in the 2026 run list first."
     exit 1
 fi
 FIRST_RUN=${RUNS[0]}
 
 # Define paths and names
-SCRATCH_BASE="/scratch/negishi/saha115/EP_calib/EP2025_Runwise"
-DB_NAME="HeavyIonRPRcd_PbPb2025_Runwise.db"
+SCRATCH_BASE="/scratch/negishi/saha115/EP_calib/EP2026_Runwise"
+DB_NAME="HeavyIonRPRcd_PbPb2026_Runwise.db"
 DB_TAG="HeavyIonRPRcd"
 
 # Remove the old database if it exists so we start completely fresh
