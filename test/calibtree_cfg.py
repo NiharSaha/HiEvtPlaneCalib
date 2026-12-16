@@ -56,7 +56,7 @@ process.load('Configuration.StandardSequences.FrontierConditions_GlobalTag_cff')
 
 process.load('HeavyIonsAnalysis.EventAnalysis.skimanalysis_cfi')
 process.load('HeavyIonsAnalysis.EventAnalysis.collisionEventSelection_cff')
-process.load('HeavyIonsAnalysis.EventAnalysis.hffilterPF_cfi')
+process.load('HeavyIonsAnalysis.EventAnalysis.hffilter_cfi')
 process.load('HeavyIonsAnalysis.EventAnalysis.clusterCompatibilityFilter_cfi')
 process.load('HeavyIonsAnalysis.EventAnalysis.hievtanalyzer_data_cfi')
 process.load('HeavyIonsAnalysis.EventAnalysis.hltanalysis_cfi')
@@ -68,21 +68,12 @@ process.load("HeavyIonsAnalysis.HiEvtPlaneCalib.evtplanecalibtree_cfi")
 
 from Configuration.AlCa.GlobalTag import GlobalTag
 # Select global tag based on inputType:
-#   Data: 151X_dataRun3_Prompt_v1 (2025 PromptReco GT) + offline HFtowers centrality table below
-#   MC:   151X_mcRun3_2025_realistic_HI_v5 (HINPbPbWinter25 GT)
+#   Data: 151X_dataRun3_Prompt_v2 (2025 PromptReco GT, includes the offline HFtowers centrality table)
+#   MC:   151X_mcRun3_2025_realistic_HI_v9 (HINPbPbWinter25 GT, includes the 2025 MC HFtowers table)
 if ivars.inputType == 'Data':
-    process.GlobalTag = GlobalTag(process.GlobalTag, '151X_dataRun3_Prompt_v1', '')
-    # The 2025 Prompt GT only has the express HFtowers table; no 2025 offline table exists yet.
-    # Use the offline PbPb table used for 2024 (its last IOV starts at 387853 and covers 2025).
-    process.GlobalTag.toGet.extend([
-        cms.PSet(record = cms.string("HeavyIonRcd"),
-                 tag = cms.string("CentralityTable_HFtowers200_DataPbPb_offline_v0"),
-                 connect = cms.string("frontier://FrontierProd/CMS_CONDITIONS"),
-                 label = cms.untracked.string("HFtowers")
-                 )
-    ])
+    process.GlobalTag = GlobalTag(process.GlobalTag, '151X_dataRun3_Prompt_v2', '')
 else:
-    process.GlobalTag = GlobalTag(process.GlobalTag, '151X_mcRun3_2025_realistic_HI_v5', '')
+    process.GlobalTag = GlobalTag(process.GlobalTag, '151X_mcRun3_2025_realistic_HI_v9', '')
 
 process.load('RecoHI.HiCentralityAlgos.HiCentrality_cfi')
 process.load("RecoHI.HiCentralityAlgos.CentralityBin_cfi")
@@ -91,13 +82,12 @@ process.centralityBin.centralityVariable = cms.string("HFtowers")
 
 from HLTrigger.HLTfilters.hltHighLevel_cfi import hltHighLevel
 process.hltFilter = hltHighLevel.clone(
-    HLTPaths = ["HLT_HIMinimumBias*"]
+    HLTPaths = ["HLT_HIMinimumBiasHF1ANDZDC1nOR_v*"]
 )
 process.HLT_filters = cms.Sequence(process.hltFilter)
 process.event_filters = cms.Sequence(
     process.primaryVertexFilter *
-    process.clusterCompatibilityFilter *
-    process.phfCoincFilterPF3Th5
+    process.phfCoincFilter3Th5
 )
 
 process.maxEvents = cms.untracked.PSet(input = cms.untracked.int32(10000))

@@ -155,14 +155,11 @@ through `calibtree_cfg.py`.
 
 | Input type | Global tag |
 |---|---|
-| **Data** (2025 PbPb) | `151X_dataRun3_Prompt_v1` + HFtowers centrality table `CentralityTable_HFtowers200_DataPbPb_offline_v0` (see note) |
-| **MC** (Hydjet HINPbPbWinter25) | `151X_mcRun3_2025_realistic_HI_v5` |
+| **Data** (2025 PbPb) | `151X_dataRun3_Prompt_v2` (includes the offline HFtowers centrality table `CentralityTable_HFtowers200_DataPbPb_offline_v0`) |
+| **MC** (Hydjet HINPbPbWinter25) | `151X_mcRun3_2025_realistic_HI_v9` (includes `CentralityTable_HFtowers200_HydjetCello_v1510x0_official_MC2025`) |
 
-> **Note (centrality):** the 2025 Prompt GT only contains the express HFtowers table
-> (`CentralityTable_HFtowers200_v0_express`) and no 2025 offline table exists yet. The data
-> configs (`calibtree_cfg.py`, `checkep_cfg.py`) therefore override `HeavyIonRcd`/`HFtowers` with
-> the offline PbPb table used for 2024, whose last IOV (387853) also covers 2025. Both configs must
-> use the same table. Update both if a 2025 offline table becomes available.
+> **Note (centrality):** these GTs already contain the 2025 HFtowers centrality tables, so no manual
+> `toGet` override of `HeavyIonRcd`/`HFtowers` is needed in `calibtree_cfg.py` / `checkep_cfg.py`.
 
 ### 1a. Local run (quick test)
 
