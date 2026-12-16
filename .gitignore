@@ -6,8 +6,8 @@ RescorTables/
 
 # SQLite DB files (large, generated)
 *.db
-# Except the final 2025 run-wise calibration DB (needed for CRAB CheckEP on hammer)
-!test/HeavyIonRPRcd_PbPb2025_Runwise.db
+# Except the final 2026 run-wise calibration DB (needed for CRAB CheckEP on hammer)
+!test/HeavyIonRPRcd_PbPb2026_Runwise.db
 
 # Log files
 *.log
@@ -33,6 +33,11 @@ compile.lock
 
 # Kerberos credential cache (<user>.cc) written by HTCondor (MY.SendCredential) - never commit
 test/EPCalib/*.cc
+
+# CRAB work areas and generated per-PD configs (created by crab submit / crab_submit_all.sh)
+test/crabTemplates/crab_EPcalib_*/
+test/crabTemplates/crab_EPcheck_*/
+test/crabTemplates/submitted_configs/
 
 # HTCondor submit files and event logs written by submit_epcalib_runwise_data_condor.sh
 test/EPCalib/condor_EP*/

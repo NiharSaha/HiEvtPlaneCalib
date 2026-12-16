@@ -11,22 +11,22 @@ inputType = 'Data'
 
 username    = 'nsaha'                 # your CMS username
 storagesite = 'T2_US_Purdue'          # a T2 you have write access to
-workArea    = 'crab_EPcheck_PbPb2025'
+workArea    = 'crab_EPcheck_PbPb2026'
 data        = 'HIPhysicsRawPrime0'    # one PD is enough for validation
-tag         = 'Oct15'
+tag         = 'Dec15'
 
 # Run-wise DB produced by create_db_runwise.sh (shipped with the job)
-dbfile = '../HeavyIonRPRcd_PbPb2025_Runwise.db'
+dbfile = '../HeavyIonRPRcd_PbPb2026_Runwise.db'
 
 # Dataset and run-range settings — chosen automatically by inputType
 if inputType == 'Data':
-    dataset  = f'/{data}/HIRun2025A-PromptReco-v1/MINIAOD'
-    # TODO 2025: set to the comparison runs once the 2025 calibrated runs are chosen
-    runRange = '399465-400426'
-    lumiMask = 'Cert_Collisions2025_HI_399465_400426_Golden.json'
+    dataset  = f'/{data}/HIRun2026A-PromptReco-v1/MINIAOD'
+    # TODO 2026: set to the comparison runs once the 2026 calibrated runs are chosen
+    runRange = '404469-404926'
+    lumiMask = 'Collisions26HI_5p36TeV_404337_404926_golden.json'
 else:
-    # 2025 PbPb MC: Hydjet Quenched MinBias MiniAODSIM (HINPbPbWinter25)
-    dataset  = '/Hydjet_Quenched_MinBias_TuneCELLO_5p36TeV_pythia8/HINPbPbWinter25MiniAOD-NoPU_151X_mcRun3_2025_realistic_HI_v5-v2/MINIAODSIM'
+    # 2026 PbPb MC: Hydjet Quenched MinBias MiniAODSIM (HINPbPbSpring26)
+    dataset  = '/Hydjet_Quenched_MinBias_TuneCELLO_5p36TeV_pythia8/HINPbPbSpring26MiniAOD-NoPU_161X_mcRun3_2026_realistic_HI_v4-v2/MINIAODSIM'
     runRange = None
     lumiMask = None
 # ============================================================

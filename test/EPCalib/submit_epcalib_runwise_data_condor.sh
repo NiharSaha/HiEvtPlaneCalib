@@ -9,12 +9,14 @@
 EP_USER=nsaha
 # Tag of this production (date + version, e.g. Dec16_v2). Change it for every new
 EP_TAG=Dec16_v1
-# Output area on EOS (HI group quota): .../GO2026/EP2025_<EP_TAG>
-OUT_BASE=/eos/cms/store/group/phys_heavyions/${EP_USER}/GO2026/EP2025_${EP_TAG}
+# Output area on EOS (HI group quota): .../GO2026/EP2026_<EP_TAG>
+OUT_BASE=/eos/cms/store/group/phys_heavyions/${EP_USER}/GO2026/EP2026_${EP_TAG}
 # Input file list for EPCalib: one file per line, full paths (root://... URLs) are written
-INLIST=inputFiles_PbPb2025_MB.lis
-# 2025 PbPb runs to calibrate (test selection: 20 highest-statistics runs)
-RUNS_ARRAY=(399710 399937 399942 400002 400059 400064 400125 400165 400177 400192 400243 400295 400323 400332 400339 400353 400357 400387 400391 400414)
+INLIST=inputFiles_PbPb2026_MB.lis
+# 2026 PbPb runs to calibrate: PROVISIONAL = the 20 golden runs (404469-404926) with the most
+# certified lumisections. TODO 2026: re-check against the event counts of the 2026 calibData files.
+# The same list is used for every HIPhysicsRawPrime stream.
+RUNS_ARRAY=(404489 404505 404511 404523 404527 404543 404549 404576 404624 404657 404665 404680 404707 404711 404758 404764 404789 404812 404886 404919)
 # =======================================================================
 
 # This one script does both jobs (like the Slurm version):
@@ -34,7 +36,7 @@ case "$INLIST" in /*) ;; *) INLIST=${WORKDIR}/${INLIST} ;; esac
 
 # The submit file and the condor event log stay on AFS (next to the scripts); results and
 # per-run job logs go to OUT_BASE on EOS.
-LOCAL_BASE=${WORKDIR}/condor_EP2025_${EP_TAG}
+LOCAL_BASE=${WORKDIR}/condor_EP2026_${EP_TAG}
 JOB_FLAVOUR=${JOB_FLAVOUR:-workday}      # espresso, microcentury, longlunch (2h), workday (8h), ...
 
 # ======================= JOB MODE (runs on the condor worker) =======================

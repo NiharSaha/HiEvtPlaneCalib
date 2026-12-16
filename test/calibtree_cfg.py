@@ -4,9 +4,9 @@ import FWCore.ParameterSet.Config as cms
 import FWCore.ParameterSet.VarParsing as VarParsing
 
 from Configuration.StandardSequences.Eras import eras
-from Configuration.Eras.Era_Run3_pp_on_PbPb_2025_cff import Run3_pp_on_PbPb_2025
+from Configuration.Eras.Era_Run3_pp_on_PbPb_2026_cff import Run3_pp_on_PbPb_2026
 
-process = cms.Process("FlatCalib", Run3_pp_on_PbPb_2025)
+process = cms.Process("FlatCalib", Run3_pp_on_PbPb_2026)
 
 ivars = VarParsing.VarParsing('analysis')
 
@@ -68,12 +68,23 @@ process.load("HeavyIonsAnalysis.HiEvtPlaneCalib.evtplanecalibtree_cfi")
 
 from Configuration.AlCa.GlobalTag import GlobalTag
 # Select global tag based on inputType:
-#   Data: 151X_dataRun3_Prompt_v2 (2025 PromptReco GT, includes the offline HFtowers centrality table)
-#   MC:   151X_mcRun3_2025_realistic_HI_v9 (HINPbPbWinter25 GT, includes the 2025 MC HFtowers table)
+#   Data: 161X_dataRun3_Prompt_v2 (2026 PromptReco GT, includes offline HFtowers centrality table)
+#   MC:   161X_mcRun3_2026_realistic_HI_v4 (HINPbPbSpring26 GT) + 2026 MC HFtowers centrality table below
 if ivars.inputType == 'Data':
-    process.GlobalTag = GlobalTag(process.GlobalTag, '151X_dataRun3_Prompt_v2', '')
+    # Prompt_v2 already carries HeavyIonRcd/HFtowers = CentralityTable_HFtowers200_DataPbPb_offline_v0
+    # (2026 IOV starts at run 404081), so no centrality override is needed for data.
+    process.GlobalTag = GlobalTag(process.GlobalTag, '161X_dataRun3_Prompt_v2', '')
 else:
-    process.GlobalTag = GlobalTag(process.GlobalTag, '151X_mcRun3_2025_realistic_HI_v9', '')
+    process.GlobalTag = GlobalTag(process.GlobalTag, '161X_mcRun3_2026_realistic_HI_v4', '')
+    # The 2026 MC GT still carries the 2024 Hydjet table (HydjetCello_v1401x0_official_MC2024).
+    # Use the 2026 Hydjet table instead.
+    process.GlobalTag.toGet.extend([
+        cms.PSet(record = cms.string("HeavyIonRcd"),
+                 tag = cms.string("CentralityTable_HFtowers200_HydjetCello_v161x1_official_MC2026"),
+                 connect = cms.string("frontier://FrontierProd/CMS_CONDITIONS"),
+                 label = cms.untracked.string("HFtowers")
+                 )
+    ])
 
 process.load('RecoHI.HiCentralityAlgos.HiCentrality_cfi')
 process.load("RecoHI.HiCentralityAlgos.CentralityBin_cfi")
@@ -90,8 +101,8 @@ process.event_filters = cms.Sequence(
     process.phfCoincFilter3Th5
 )
 
-process.maxEvents = cms.untracked.PSet(input = cms.untracked.int32(10000))
-process.MessageLogger.cerr.FwkReport.reportEvery = 1000
+process.maxEvents = cms.untracked.PSet(input = cms.untracked.int32(-1))
+process.MessageLogger.cerr.FwkReport.reportEvery = 10000
 
 
 if ivars.aodType == 'testMiniAOD':
@@ -106,9 +117,9 @@ if ivars.aodType == 'testMiniAOD':
 
 if ivars.aodType == 'MiniAOD':
     if ivars.inputType == 'Data':
-        # 2025 PbPb real data: HIRun2025A HIPhysicsRawPrime0 MINIAOD PromptReco-v1 (golden run 400243)
+        # 2026 PbPb real data: HIRun2026A HIPhysicsRawPrime0 MINIAOD PromptReco-v1 (golden run 404576)
         process.source = cms.Source("PoolSource", fileNames = cms.untracked.vstring(
-            '/store/hidata/HIRun2025A/HIPhysicsRawPrime0/MINIAOD/PromptReco-v1/000/400/243/00000/9f217f14-1ddf-41e7-99a3-aebc9a55a294.root'
+            '/store/hidata/HIRun2026A/HIPhysicsRawPrime0/MINIAOD/PromptReco-v1/000/404/576/00000/a95b154c-c496-4d97-9c56-267c6ff242b4.root'
             ),
             inputCommands=cms.untracked.vstring(
                 'keep *',
@@ -116,9 +127,9 @@ if ivars.aodType == 'MiniAOD':
             )
         )
     else:  # MC
-        # 2025 PbPb MC: Hydjet Quenched MinBias MiniAODSIM (HINPbPbWinter25, 5.36 TeV)
+        # 2026 PbPb MC: Hydjet Quenched MinBias MiniAODSIM (HINPbPbSpring26, 5.36 TeV)
         process.source = cms.Source("PoolSource", fileNames = cms.untracked.vstring(
-            '/store/mc/HINPbPbWinter25MiniAOD/Hydjet_Quenched_MinBias_TuneCELLO_5p36TeV_pythia8/MINIAODSIM/NoPU_151X_mcRun3_2025_realistic_HI_v5-v2/2560000/e41e63ed-8934-4fe4-829e-8f5e40ee7ad7.root'
+            '/store/mc/HINPbPbSpring26MiniAOD/Hydjet_Quenched_MinBias_TuneCELLO_5p36TeV_pythia8/MINIAODSIM/NoPU_161X_mcRun3_2026_realistic_HI_v4-v2/110000/3cf498a9-56a0-43ab-9e92-ae87527092d5.root'
             ),
             inputCommands=cms.untracked.vstring(
                 'keep *',

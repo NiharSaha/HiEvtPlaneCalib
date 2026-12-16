@@ -8,10 +8,10 @@ fi
 
 # ===================== USER SETTINGS (edit these) =====================
 # Input: EOS folder with the EPCalib output (contains output/ep_<run>.root and Rescor_<run>/),
-INPUT_BASE=${INPUT_BASE:-/eos/cms/store/group/phys_heavyions/nsaha/GO2026/EP2025_Dec16_v1}
+INPUT_BASE=${INPUT_BASE:-/eos/cms/store/group/phys_heavyions/nsaha/GO2026/EP2026_Dec16_v1}
 # Same runs as EPCalib/submit_epcalib_runwise_data_condor.sh
-RUNS=(399710 399937 399942 400002 400059 400064 400125 400165 400177 400192 400243 400295 400323 400332 400339 400353 400357 400387 400391 400414)
-DB_NAME=${DB_NAME:-HeavyIonRPRcd_PbPb2025_Runwise.db}
+RUNS=(404489 404505 404511 404523 404527 404543 404549 404576 404624 404657 404665 404680 404707 404711 404758 404764 404789 404812 404886 404919)   # same runs as EPCalib/submit_epcalib_runwise_data_condor.sh (provisional)
+DB_NAME=${DB_NAME:-HeavyIonRPRcd_PbPb2026_Runwise.db}
 DB_TAG="HeavyIonRPRcd"
 # =======================================================================
 

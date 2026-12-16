@@ -1,8 +1,8 @@
-# Event Plane Calibration for 2025 PbPb — Step-by-Step Guide
+# Event Plane Calibration for 2026 PbPb — Step-by-Step Guide
 
-**CMSSW:** 15_1_0  
+**CMSSW:** 16_1_1_patch3  
 **Package:** `HeavyIonsAnalysis/HiEvtPlaneCalib`  
-**Run range (2025 PbPb data):** 398954 – 400426<br>
+**Run range (2026 PbPb data):** 404081 – 404960 (golden JSON: 404469 – 404926)<br>
 **EP writeup Run2:** https://twiki.cern.ch/twiki/pub/CMS/SWGuideHeavyIonFlatEvtPlane/EPWriteup.pdf  
 **Run2 setup (AOD):** https://github.com/ssanders50/PbPb_2018  
 **Run2 setup (miniAOD):** https://github.com/ssanders50/CheckEP_11_2_3  
@@ -32,7 +32,7 @@
 ## Prerequisites
 
 - Access to CERN computing infrastructure (lxplus or equivalent)
-- CMSSW 15_1_0 environment (scram arch `el9_amd64_gcc12` or the equivalent for your platform)
+- CMSSW 16_1_1_patch3 environment (scram arch `el8_amd64_gcc13` or `el9_amd64_gcc13`)
 - Valid CMS VOMS proxy (`voms-proxy-init -voms cms`) — needed for any step that reads from CMS DAS / xrootd
 - CRAB3 client (for large-scale Steps 1 and 4)
 - `conddb_import` available in the CMSSW environment
@@ -45,17 +45,17 @@
 # Source the CMS environment (once per login)
 source /cvmfs/cms.cern.ch/cmsset_default.sh
 
-# Set the SCRAM architecture for Run3 (SL9/el9 64-bit GCC 12)
-export SCRAM_ARCH=el9_amd64_gcc12
+# Set the SCRAM architecture (el8 or el9, 64-bit GCC 13)
+export SCRAM_ARCH=el8_amd64_gcc13
 
 # Create and initialise a fresh CMSSW release
-cmsrel CMSSW_15_1_0
-cd CMSSW_15_1_0/src
+cmsrel CMSSW_16_1_1_patch3
+cd CMSSW_16_1_1_patch3/src
 cmsenv
 ```
 
 > **Note:** If you are using an existing release (as in this repository), simply `cd` to
-> `CMSSW_15_1_0/src` and run `cmsenv` — do **not** re-run `cmsrel`.
+> `CMSSW_16_1_1_patch3/src` and run `cmsenv` — do **not** re-run `cmsrel`.
 
 ---
 
@@ -66,14 +66,14 @@ Three packages are required:
 | Package | Source |
 |---|---|
 | `HeavyIonsAnalysis/HiEvtPlaneCalib` | GitHub: [NiharSaha/HiEvtPlaneCalib](https://github.com/NiharSaha/HiEvtPlaneCalib) |
-| `HeavyIonsAnalysis/EventAnalysis` | GitHub: [CmsHI/cmssw](https://github.com/CmsHI/cmssw), branch `forest_CMSSW_15_1_X` |
+| `HeavyIonsAnalysis/EventAnalysis` | GitHub: [CmsHI/cmssw](https://github.com/CmsHI/cmssw), branch `forest_CMSSW_16_1_X` |
 | `RecoHI/HiEvtPlaneAlgos` | Official CMSSW repository |
 
 > **Note:** Neither `HeavyIonsAnalysis/HiEvtPlaneCalib` nor `HeavyIonsAnalysis/EventAnalysis`
 > is part of the official CMSSW repository. `git cms-addpkg` will fail for both.
 > `HiEvtPlaneCalib` is cloned directly from GitHub; `EventAnalysis` is sparse-checked out
-> from the `forest_CMSSW_15_1_X` branch of the CmsHI/cmssw fork.
-> If you are using a different CMSSW version, replace `forest_CMSSW_15_1_X` with the
+> from the `forest_CMSSW_16_1_X` branch of the CmsHI/cmssw fork.
+> If you are using a different CMSSW version, replace `forest_CMSSW_16_1_X` with the
 > corresponding branch name (e.g. `forest_CMSSW_X_Y_Z` for version X.Y.Z).
 
 ```bash
@@ -91,10 +91,10 @@ git cms-init
 git cms-init
 git cms-addpkg RecoHI/HiEvtPlaneAlgos
 git remote add cmshi https://github.com/CmsHI/cmssw.git
-git fetch cmshi forest_CMSSW_15_1_X --no-tags --depth=1
+git fetch cmshi forest_CMSSW_16_1_X --no-tags --depth=1
 git checkout FETCH_HEAD -- RecoHI/HiEvtPlaneAlgos HeavyIonsAnalysis/EventAnalysis
 # Clone the branch that matches your CMSSW release (not main)
-git clone -b EPcalib2025_CMSSW_15_1_X https://github.com/NiharSaha/HiEvtPlaneCalib.git HeavyIonsAnalysis/HiEvtPlaneCalib
+git clone -b EPcalib2026_CMSSW_16_1_X https://github.com/NiharSaha/HiEvtPlaneCalib.git HeavyIonsAnalysis/HiEvtPlaneCalib
 scram b -j8
 
 ```
@@ -156,11 +156,16 @@ through `calibtree_cfg.py`.
 
 | Input type | Global tag |
 |---|---|
-| **Data** (2025 PbPb) | `151X_dataRun3_Prompt_v2` (includes the offline HFtowers centrality table `CentralityTable_HFtowers200_DataPbPb_offline_v0`) |
-| **MC** (Hydjet HINPbPbWinter25) | `151X_mcRun3_2025_realistic_HI_v9` (includes `CentralityTable_HFtowers200_HydjetCello_v1510x0_official_MC2025`) |
+| **Data** (2026 PbPb) | `161X_dataRun3_Prompt_v2` (already includes HFtowers centrality table `CentralityTable_HFtowers200_DataPbPb_offline_v0`) |
+| **MC** (Hydjet HINPbPbSpring26) | `161X_mcRun3_2026_realistic_HI_v4` + HFtowers centrality table `CentralityTable_HFtowers200_HydjetCello_v161x1_official_MC2026` (see note) |
 
-> **Note (centrality):** these GTs already contain the 2025 HFtowers centrality tables, so no manual
-> `toGet` override of `HeavyIonRcd`/`HFtowers` is needed in `calibtree_cfg.py` / `checkep_cfg.py`.
+> **Note (centrality):** `161X_dataRun3_Prompt_v2` already contains the offline PbPb table
+> `CentralityTable_HFtowers200_DataPbPb_offline_v0` (one IOV per year: 2024: 387853, 2025: 399465,
+> 2026: 404081), so data needs no override (`Prompt_v1` only had the express table).
+> The 2026 MC GT still carries the 2024 Hydjet table (`..._HydjetCello_v1401x0_official_MC2024`),
+> also in `161X_mcRun3_2026_realistic_HI_Queue`, so MC is overridden with the 2026 Hydjet table
+> `CentralityTable_HFtowers200_HydjetCello_v161x1_official_MC2026` until a frozen MC GT includes it.
+> Both configs (`calibtree_cfg.py`, `checkep_cfg.py`) must use the same tables.
 
 ### 1a. Local run (quick test)
 
@@ -192,9 +197,9 @@ cd $CMSSW_BASE/src/HeavyIonsAnalysis/HiEvtPlaneCalib/test/crabTemplates
 # Edit crabConfig_CalibTree.py:
 #   - Set `user` to your CMS username
 #   - Set `storagesite` to a T2 you have write access to
-#   - For Data: the 2025 dataset /HIPhysicsRawPrime*/HIRun2025A-PromptReco-v1/MINIAOD,
-#     run range 399465-400426 and the 2025 HI golden JSON are already set
-#     (2025 has HIPhysicsRawPrime0-59; crab_submit_all.sh loops over PD_START..PD_END)
+#   - For Data: the 2026 dataset /HIPhysicsRawPrime*/HIRun2026A-PromptReco-v1/MINIAOD,
+#     run range 404469-404926 and the 2026 HI golden JSON are already set
+#     (2026 has HIPhysicsRawPrime0-59; crab_submit_all.sh loops over PD_START..PD_END)
 #   - For MC: the default Hydjet dataset is already set
 
 source /cvmfs/cms.cern.ch/crab3/crab.sh   # source CRAB environment
@@ -221,10 +226,10 @@ cd $CMSSW_BASE/src/HeavyIonsAnalysis/HiEvtPlaneCalib/test
 
 # Variables (adjust paths as needed)
 DEFLOC="."
-CALIBRUNMIN=398954   # Data; use 0 / 999999 for MC
-CALIBRUNMAX=400426
-MINRUN=398954
-MAXRUN=400426
+CALIBRUNMIN=404469   # Data; use 0 / 999999 for MC
+CALIBRUNMAX=404926
+MINRUN=404469
+MAXRUN=404926
 RANGE="${MINRUN}_${MAXRUN}"
 
 # Create output directories / files
@@ -406,5 +411,5 @@ After making such a change, always copy the updated `HiEvtPlaneList.h` and
 
 | Type | DAS dataset path |
 |---|---|
-| **2025 PbPb Data** | `/HIPhysicsRawPrime*/HIRun2025A-PromptReco-v*/MINIAOD` |
-| **2025 PbPb MC** | `Hydjet_Quenched_MinBias_TuneCELLO_5p36TeV_pythia8/HINPbPbWinter25MiniAOD-NoPU_151X_mcRun3_2025_realistic_HI_v5-v2/MINIAODSIM` |
+| **2026 PbPb Data** | `/HIPhysicsRawPrime*/HIRun2026A-PromptReco-v*/MINIAOD` |
+| **2026 PbPb MC** | `Hydjet_Quenched_MinBias_TuneCELLO_5p36TeV_pythia8/HINPbPbSpring26MiniAOD-NoPU_161X_mcRun3_2026_realistic_HI_v4-v2/MINIAODSIM` |

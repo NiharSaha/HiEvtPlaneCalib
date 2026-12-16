@@ -60,9 +60,9 @@ read defloc
 if [ -z $defloc ]; then defloc="./"; fi
 echo "Base directory set to: "$defloc
 echo  ===================================================================
-echo  ">>Input type.  Select whether to run on MC simulation or real 2024 PbPb data:"
+echo  ">>Input type.  Select whether to run on MC simulation or real 2026 PbPb data:"
 echo  ">>         MC:    Hydjet MiniAODSIM (run=1, used for setup and validation)"
-echo  ">>         Data:  2024 PbPb HIRun2024A MiniAOD (runs 387853-388784)"
+echo  ">>         Data:  2026 PbPb HIRun2026A MiniAOD (golden runs 404469-404926)"
 echo  ==================================================================
 str="Input type (MC/Data) [MC]:"
 echo -n $str
@@ -79,8 +79,8 @@ echo  ">>         calibration steps.  The input type selected above (MC or Data)
 echo  ">>         which files are read.  Replay type options:"
 echo  ">>         "
 echo  ">>         MiniAOD:     Read input files defined in calibtree_cfg.py."
-echo  ">>                      MC:   Hydjet MinBias MiniAODSIM (HINPbPbWinter24, 5.36 TeV)"
-echo  ">>                      Data: 2024 PbPb HIRun2024A HIPhysicsRawPrime0 MiniAOD PromptReco-v1"
+echo  ">>                      MC:   Hydjet Quenched MinBias MiniAODSIM (HINPbPbSpring26, 5.36 TeV)"
+echo  ">>                      Data: 2026 PbPb HIRun2026A HIPhysicsRawPrime0 MiniAOD PromptReco-v1"
 echo  ">>         testMiniAOD: A single MiniAOD file selected by the MINITEST environment variable."
 echo  ">>         skip:        Skip this step (reuse an existing calib.root)."
 echo  ">>         "
@@ -157,15 +157,15 @@ calfile=$defloc"/calib.root"
 ls -1 $calfile > tmphi.lis
 echo "Listing of tmphi.lis:"
 cat tmphi.lis
-declare -a list=(387853 388785)  # 2024 PbPb run range: 387853-388784
+declare -a list=(404469 404927)  # 2026 PbPb golden run range: 404469-404926
 # calibrunmin/calibrunmax filter events from the calib.root tree (Step 2).
 # They are SEPARATE from the DB IOV (which comes from 'list' above).
 if [ $inputtype = "MC" ]; then
 	calibrunmin=0        # MC events have run=1; accept all runs
 	calibrunmax=999999
 else
-	calibrunmin=387853   # 2024 PbPb real data run range
-	calibrunmax=388784
+	calibrunmin=404469   # 2026 PbPb real data run range (golden JSON)
+	calibrunmax=404926
 fi
 # Pre-check: verify calib.root has events in the expected run range
 echo ">> Pre-check: verifying calib.root has events in run range [$calibrunmin, $calibrunmax]..."
