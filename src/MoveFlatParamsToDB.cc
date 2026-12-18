@@ -321,7 +321,7 @@ MoveFlatParamsToDB::analyze(const edm::Event& iEvent, const edm::EventSetup& iSe
   if(cent30) AddCentralityBins(30.0, 3);
   if(cent40) AddCentralityBins(40.0, 2);
   edm::Service<cond::service::PoolDBOutputService> pool;
-  
+
   //Commented because of multi IOV.
   /*if(pool.isAvailable()){
     if(pool->isNewTagRequest(outtag_.data()) ) {
@@ -330,14 +330,11 @@ MoveFlatParamsToDB::analyze(const edm::Event& iEvent, const edm::EventSetup& iSe
   }*/
 
   if(pool.isAvailable()){
-    // writeOneIOV automatically creates a new tag if needed, 
+    // writeOneIOV automatically creates a new tag if needed,
     // or appends if the tag already exists, using the correct run number.
     pool->writeOneIOV(*rpFlat, iEvent.id().run(), outtag_.data());
   }
-
 }
-
-
 
 
 // ------------ method called once each job just before starting event loop  ------------

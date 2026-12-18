@@ -59,7 +59,7 @@ mkdir -p $LOG_DIR
 mkdir -p $RESCOR_DIR
 
 # Execute ROOT, passing $RUN as both minRun and maxRun, and appending $RUN to filenames
-root -b -q "EPCalib.C(${RUN}, ${RUN}, \"inputFiles_PbPb2023_MB0_woEra.lis\", \"${OUT_DIR}/tmp_${RUN}.root\", \"${OUT_DIR}/ep_${RUN}.root\", \"${OUT_DIR}/offset_${RUN}.root\", \"${RESCOR_DIR}\")"
+root -b -q "EPCalib.C(${RUN}, ${RUN}, \"inputFiles_PbPb2023_MB0_wEra.lis\", \"${OUT_DIR}/tmp_${RUN}.root\", \"${OUT_DIR}/ep_${RUN}.root\", \"${OUT_DIR}/offset_${RUN}.root\", \"${RESCOR_DIR}\")"
 
 echo "============================================="
 echo "Finished calibration for Run: ${RUN}"
