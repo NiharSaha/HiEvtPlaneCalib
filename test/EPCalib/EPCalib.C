@@ -324,12 +324,14 @@ void EPCalib(unsigned int minRun = 0,
     //tf = new TFile(fnames[findx].Data(), "read");
     tf = TFile::Open(fnames[findx].Data(), "read");
     runchk = new TH1I("runchk", "runchk", maxRun - minRun + 1, minRun, maxRun + 1);
-    if (tf->IsZombie()) {
+    if (!tf || tf->IsZombie()) {
       cout << "ZOMBIE:    " << fnames[findx].Data() << endl;
+      if (tf) { tf->Close(); delete tf; }
       continue;
     }
     if (tf->TestBit(TFile::kRecovered)) {
       cout << "RECOVERED: " << fnames[findx].Data() << endl;
+      tf->Close(); delete tf;
       continue;
     }
     tree = (TTree *)tf->Get("evtPlaneCalibTree/tree");
@@ -338,6 +340,7 @@ void EPCalib(unsigned int minRun = 0,
     cout << fnames[findx].Data() << " - " << runchk->Integral(0, runchk->GetNbinsX()) << endl;
     if (runchk->Integral(0, runchk->GetNbinsX()) < 100) {
       runchk->Delete();
+      tf->Close(); delete tf;   // free the file: otherwise memory grows with every skipped file
       continue;
     }
     runchk->Delete();
@@ -357,8 +360,10 @@ void EPCalib(unsigned int minRun = 0,
     tree->SetBranchAddress("cnt", &ptcnt);
     int n = tree->Draw("Run", Form("Run>=%d && Run<=%d", minRun, maxRun), "goff");
     cout<<minRun<<"\t"<<maxRun<<"\t"<<"n = "<<n<<endl;
-    if (n < 100)
+    if (n < 100) {
+      tf->Close(); delete tf;   // free the file (memory)
       continue;
+    }
     nentries = tree->GetEntries();
     cout << "Loop 0: " << tf->GetName() << "\t" << nentries << "\t" << totentries << endl;
     Loop0();
@@ -376,7 +381,7 @@ void EPCalib(unsigned int minRun = 0,
         pt2av[i] /= ptcntav[i];
       }
     }
-    tf->Close();
+    tf->Close(); delete tf;
     if (test && ncnt >= ntest)
       break;
   }
@@ -420,6 +425,7 @@ void EPCalib(unsigned int minRun = 0,
     tree->Draw("Run>>runchk", "", "goff");
     if (runchk->Integral(1, runchk->GetNbinsX()) < 100) {
       runchk->Delete();
+      tf->Close(); delete tf;   // free the file: otherwise memory grows with every skipped file
       continue;
     }
     runchk->Delete();
@@ -438,13 +444,15 @@ void EPCalib(unsigned int minRun = 0,
     tree->SetBranchAddress("pt2", &pt2);
     tree->SetBranchAddress("cnt", &ptcnt);
     int n = tree->Draw("Run", Form("Run>=%d && Run<=%d", minRun, maxRun), "goff");
-    if (n < 100)
+    if (n < 100) {
+      tf->Close(); delete tf;   // free the file (memory)
       continue;
+    }
 
     nentries = tree->GetEntries();
     cout << "Loop 1: " << tf->GetName() << "\t" << nentries << "\t" << totentries << endl;
     Loop1();
-    tf->Close();
+    tf->Close(); delete tf;
     if (test && ncnt >= ntest)
       break;
   }

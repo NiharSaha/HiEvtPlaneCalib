@@ -87,7 +87,7 @@ void plotEPRunComparison(vector<string> runs = {"388468", "388713", "388750", "3
     // Open all 4 files
     vector<TFile*> files;
     for (const auto& run : runs) {
-        string filename = inputDir + "/ep_HIMB01_" + run + ".root";
+        string filename = inputDir + "/ep_" + run + ".root";
         TFile *file = new TFile(filename.c_str(), "read");
         if (!file || file->IsZombie()) {
             cout << "Error: Cannot open file " << filename << endl;
