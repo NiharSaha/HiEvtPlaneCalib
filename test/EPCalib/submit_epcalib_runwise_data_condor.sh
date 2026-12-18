@@ -7,15 +7,13 @@
 # ===================== USER SETTINGS (edit these) =====================
 # Your CERN username: outputs go to your folder in the HI EOS quota.
 EP_USER=nsaha
-# Tag of this production (date + version, e.g. Dec16_v2). Change it for every new
-EP_TAG=Dec16_v1
+EP_TAG=Dec18_v1
 # Output area on EOS (HI group quota): .../GO2026/EP2026_<EP_TAG>
 OUT_BASE=/eos/cms/store/group/phys_heavyions/${EP_USER}/GO2026/EP2026_${EP_TAG}
 # Input file list for EPCalib: one file per line, full paths (root://... URLs) are written
 INLIST=inputFiles_PbPb2026_MB.lis
 # 2026 PbPb runs to calibrate: PROVISIONAL = the 20 golden runs (404469-404926) with the most
-# certified lumisections. TODO 2026: re-check against the event counts of the 2026 calibData files.
-# The same list is used for every HIPhysicsRawPrime stream.
+# certified lumisections. 
 RUNS_ARRAY=(404489 404505 404511 404523 404527 404543 404549 404576 404624 404657 404665 404680 404707 404711 404758 404764 404789 404812 404886 404919)
 # =======================================================================
 
@@ -130,8 +128,8 @@ should_transfer_files   = NO
 output                  = /dev/null
 error                   = /dev/null
 log                     = ${LOCAL_BASE}/EPCalib_\$(ClusterId).condor.log
-request_cpus            = 1
-request_memory          = 3 GB
+request_cpus            = 2
+request_memory          = 6 GB
 +JobFlavour             = "${JOB_FLAVOUR}"
 MY.SendCredential       = True
 queue RUN in (${RUNS})
