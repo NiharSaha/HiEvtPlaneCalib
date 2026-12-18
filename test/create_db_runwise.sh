@@ -6,13 +6,20 @@ if [ -z "$CMSSW_BASE" ]; then
     exit 1
 fi
 
-# Define your run array
+# ===================== USER SETTINGS (edit these) =====================
+# Input: EOS folder with the EPCalib output (contains output/ep_<run>.root and Rescor_<run>/),
+INPUT_BASE=${INPUT_BASE:-/eos/cms/store/group/phys_heavyions/nsaha/GO2026/EP2023_Dec18_v1}
+# Same runs as EPCalib/submit_epcalib_runwise_data_condor.sh
 RUNS=(374681 374719 374730 374778 374803 374810 374833 374970 375007 375013 375055 375064 375252 375391 375413 375754 375790 375823)
-
-# Define paths and names
-SCRATCH_BASE="/scratch/negishi/saha115/EP_calib/EP2023_Runwise_Aug5"
-DB_NAME="HeavyIonRPRcd_PbPb2023_Runwise.db"
+DB_NAME=${DB_NAME:-HeavyIonRPRcd_PbPb2023_Runwise.db}
 DB_TAG="HeavyIonRPRcd"
+# =======================================================================
+
+if [ ${#RUNS[@]} -eq 0 ]; then
+    echo "FATAL ERROR: RUNS is empty. Fill in the run list first."
+    exit 1
+fi
+FIRST_RUN=${RUNS[0]}
 
 # Remove the old database if it exists so we start completely fresh
 rm -f ${DB_NAME}
@@ -21,17 +28,17 @@ echo "================================================="
 echo "Building SQLite Database: ${DB_NAME}"
 echo "================================================="
 
-# --- NEW: Explicitly insert Run 1 using 374681 data ---
-echo "Creating Catch-All IOV for Run: 1 (Using 374681 data) ..."
-INFILE_FIRST="${SCRATCH_BASE}/output/ep_HIMB0_374681.root"
-RESCOR_FIRST="${SCRATCH_BASE}/Rescor_374681"
+# --- Catch-all IOV from Run 1 using the first calibrated run ---
+echo "Creating Catch-All IOV for Run: 1 (Using ${FIRST_RUN} data) ..."
+INFILE_FIRST="${INPUT_BASE}/output/ep_${FIRST_RUN}.root"
+RESCOR_FIRST="${INPUT_BASE}/Rescor_${FIRST_RUN}"
 
 if [ -f "$INFILE_FIRST" ]; then
     cmsRun moveflatparamstodb_cfg.py \
         outputFile=${DB_NAME} \
         outtag=${DB_TAG} \
         begin=1 \
-        end=374681 \
+        end=$((FIRST_RUN - 1)) \
         infile=${INFILE_FIRST} \
         rescorloc=${RESCOR_FIRST}
 else
@@ -43,8 +50,8 @@ fi
 for RUN in "${RUNS[@]}"; do
     echo "Appending IOV for Run: ${RUN} ..."
     
-    INFILE="${SCRATCH_BASE}/output/ep_HIMB0_${RUN}.root"
-    RESCOR="${SCRATCH_BASE}/Rescor_${RUN}"
+    INFILE="${INPUT_BASE}/output/ep_${RUN}.root"
+    RESCOR="${INPUT_BASE}/Rescor_${RUN}"
     
     # Check if the jobs actually produced the files
     if [ ! -f "$INFILE" ]; then
